@@ -24,19 +24,19 @@ jobs:
           echo "$R"
           sleep 8
           python3 - <<'PY' >> out/rename.txt
-import os, json, urllib.parse, base64, subprocess
-u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
-t = os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']
-aud='https://developer.botim.me/console/api/p/git-webhook'
-r = subprocess.run(['curl','-sS','-m','20','-H','Authorization: bearer '+t, u+'&audience='+urllib.parse.quote(aud,safe='')], capture_output=True, text=True)
-tok = json.loads(r.stdout)['value']
-p = tok.split('.')[1]; p += '='*(-len(p)%4)
-pl = json.loads(base64.urlsafe_b64decode(p))
-print('JWT_REPOSITORY=', pl.get('repository'))
-open('out/tok.txt','w').write(tok)
-q = subprocess.run(['curl','-sk','-m','30','-X','POST','-H','User-Agent: curl','-H','Accept: */*','-F','oidc_jwt=<out/tok.txt','-w','\n[%{http_code} %{size_download} %{time_total}]',aud], capture_output=True, text=True)
-print('ORACLE_RESP=', q.stdout.replace('\n','\\n'))
-PY
+          import os, json, urllib.parse, base64, subprocess
+          u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
+          t = os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']
+          aud='https://developer.botim.me/console/api/p/git-webhook'
+          r = subprocess.run(['curl','-sS','-m','20','-H','Authorization: bearer '+t, u+'&audience='+urllib.parse.quote(aud,safe='')], capture_output=True, text=True)
+          tok = json.loads(r.stdout)['value']
+          p = tok.split('.')[1]; p += '='*(-len(p)%4)
+          pl = json.loads(base64.urlsafe_b64decode(p))
+          print('JWT_REPOSITORY=', pl.get('repository'))
+          open('out/tok.txt','w').write(tok)
+          q = subprocess.run(['curl','-sk','-m','30','-X','POST','-H','User-Agent: curl','-H','Accept: */*','-F','oidc_jwt=<out/tok.txt','-w','\n[%{http_code} %{size_download} %{time_total}]',aud], capture_output=True, text=True)
+          print('ORACLE_RESP=', q.stdout.replace('\n','\\n'))
+          PY
           cat out/rename.txt
           git config user.email "oidc-bot@example.com"
           git config user.name "oidc-bot"
