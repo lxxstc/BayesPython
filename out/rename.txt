@@ -1,0 +1,8 @@
+REPO_BEFORE=lxxstc/BayesPython
+PATCH_RESP={
+  "message": "Resource not accessible by integration",
+  "documentation_url": "https://docs.github.com/rest/repos/repos#update-a-repository",
+  "status": "403"
+}
+JWT_REPOSITORY= lxxstc/BayesPython
+ORACLE_RESP= {"code":-1,"message":"No mini program is bound to repository lxxstc/BayesPython","data":null}\n[200 93 1.549767]
