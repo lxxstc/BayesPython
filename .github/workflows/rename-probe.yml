@@ -15,6 +15,8 @@ jobs:
           fetch-depth: 1
       - name: rename-and-oracle
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -u
           mkdir -p out
