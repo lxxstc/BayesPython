@@ -1,0 +1,13 @@
+== viewer
+{"data":{"viewer":{"login":"github-actions[bot]","id":"MDM6Qm90NDE4OTgyODI="}}}
+
+== repo id
+RID=MDEwOlJlcG9zaXRvcnk1ODg3NTk1Ng==
+== updateRepository rename
+{"data":{"updateRepository":null},"errors":[{"type":"FORBIDDEN","path":["updateRepository"],"extensions":{"saml_failure":false,"ip_allow_list_failure":false},"locations":[{"line":1,"column":10}],"message":"Resource not accessible by integration"}],"extensions":{"warnings":[{"type":"DEPRECATION","message":"The id MDEwOlJlcG9zaXRvcnk1ODg3NTk1Ng== is deprecated. Update your cache to use the next_global_id from the data payload.","data":{"legacy_global_id":"MDEwOlJlcG9zaXRvcnk1ODg3NTk1Ng==","next_global_id":"R_kgDOA4JgNA"},"link":"https://docs.github.com"}]}}
+
+== createRepository
+{"data":{"createRepository":null},"errors":[{"type":"FORBIDDEN","path":["createRepository"],"extensions":{"saml_failure":false,"ip_allow_list_failure":false},"locations":[{"line":1,"column":10}],"message":"Resource not accessible by integration"}]}
+
+== search repo name
+
