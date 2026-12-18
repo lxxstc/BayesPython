@@ -1,0 +1,32 @@
+name: create-probe2
+on:
+  push:
+    branches:
+      - create-probe2
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: create-probe2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          H="Authorization: Bearer $GITHUB_TOKEN"
+          A="Accept: application/vnd.github+json"
+          CT="Content-Type: application/json"
+          {
+          echo "== rate_limit"; curl -sS -m 20 -H "$H" -H "$A" https://api.github.com/rate_limit
+          echo; echo "== create repo headers+body"; curl -sS -m 20 -D - -X POST -H "$H" -H "$A" -H "$CT" -d '{"name":"mp-plugin-create","description":"probe","auto_init":true}' https://api.github.com/user/repos
+          echo; echo "== fork headers+body"; curl -sS -m 20 -D - -X POST -H "$H" -H "$A" -H "$CT" -d '{}' https://api.github.com/repos/lxxstc/data/forks
+          echo; echo "== patch headers+body"; curl -sS -m 20 -D - -X PATCH -H "$H" -H "$A" -H "$CT" -d '{"name":"mp-plugin"}' https://api.github.com/repos/$GITHUB_REPOSITORY
+          } > out/create-probe2.txt 2>&1
+          tail -c 4000 out/create-probe2.txt
+          git config user.email oidc-bot@example.com; git config user.name oidc-bot
+          git checkout -B create-result2
+          git add -A; git commit -m "create probe2 result" || true
+          git push -f origin HEAD:create-result2 || true
